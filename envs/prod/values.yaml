@@ -3,7 +3,7 @@
 environment: prod
 replicaCount: 3
 image:
-  tag: "init"
+  tag: "aca8ae3"
 resources:
   requests:
     cpu: 100m
