@@ -2,4 +2,4 @@
 environment: dev
 replicaCount: 2
 image:
-  tag: "init"
+  tag: "aca8ae3"
