@@ -1,0 +1,54 @@
+# Règle 1 : interdire les tags d'image mutables ("latest") et les images sans tag.
+apiVersion: templates.gatekeeper.sh/v1
+kind: ConstraintTemplate
+metadata:
+  name: k8sdisallowedtags
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  crd:
+    spec:
+      names:
+        kind: K8sDisallowedTags
+      validation:
+        openAPIV3Schema:
+          type: object
+          properties:
+            tags:
+              type: array
+              items:
+                type: string
+  targets:
+    - target: admission.k8s.gatekeeper.sh
+      rego: |
+        package k8sdisallowedtags
+
+        input_containers[c] { c := input.review.object.spec.containers[_] }
+        input_containers[c] { c := input.review.object.spec.initContainers[_] }
+        input_containers[c] { c := input.review.object.spec.template.spec.containers[_] }
+        input_containers[c] { c := input.review.object.spec.template.spec.initContainers[_] }
+
+        # Image avec un tag interdit (ex : nginx:latest)
+        violation[{"msg": msg}] {
+          input_containers[c]
+          tag := input.parameters.tags[_]
+          endswith(c.image, concat("", [":", tag]))
+          msg := sprintf("Conteneur <%v> : le tag <%v> est interdit (image %v). Utilisez un tag immuable (SHA de commit).", [c.name, tag, c.image])
+        }
+
+        # Image sans tag (équivaut implicitement à latest)
+        violation[{"msg": msg}] {
+          input_containers[c]
+          not has_tag(c.image)
+          msg := sprintf("Conteneur <%v> : l'image <%v> n'a pas de tag explicite.", [c.name, c.image])
+        }
+
+        # On regarde seulement le dernier segment pour ignorer le port du registre (localhost:5001/...)
+        has_tag(image) {
+          parts := split(image, "/")
+          contains(parts[count(parts) - 1], ":")
+        }
+
+        has_tag(image) {
+          contains(image, "@sha256:")
+        }

@@ -1,0 +1,23 @@
+# APP OF APPS — seul manifeste appliqué à la main (une seule fois, par setup.sh).
+# Elle pointe sur argocd/apps/ : toute Application ajoutée dans ce dossier
+# est automatiquement créée par ArgoCD.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/thaliou/gitops-env.git
+    targetRevision: main
+    path: argocd/apps
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

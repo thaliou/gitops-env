@@ -1,0 +1,30 @@
+# Règles OPA Gatekeeper (ConstraintTemplates + Constraints), synchronisées en premier.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: gatekeeper-policies
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/thaliou/gitops-env.git
+    targetRevision: main
+    path: policies
+    directory:
+      recurse: true
+  destination:
+    server: https://kubernetes.default.svc
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    retry:                      # les CRD des Constraints apparaissent quelques secondes
+      limit: 10                 # après la création des ConstraintTemplates
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m

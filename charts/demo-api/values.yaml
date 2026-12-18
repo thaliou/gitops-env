@@ -1,0 +1,22 @@
+# Valeurs par défaut — surchargées par envs/<env>/values.yaml
+replicaCount: 1
+
+image:
+  repository: localhost:5001/demo-api   # registre local kind (vu par le kubelet)
+  tag: "init"                          # jamais "latest" : bloqué par Gatekeeper
+  pullPolicy: IfNotPresent
+
+environment: dev
+owner: aliou-thiam                       # label obligatoire (règle Gatekeeper)
+
+service:
+  type: ClusterIP
+  port: 80
+
+resources:                               # limites obligatoires (règle Gatekeeper)
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 200m
+    memory: 128Mi

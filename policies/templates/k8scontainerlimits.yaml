@@ -1,0 +1,33 @@
+# Règle 3 : chaque conteneur doit déclarer des limites CPU et mémoire.
+apiVersion: templates.gatekeeper.sh/v1
+kind: ConstraintTemplate
+metadata:
+  name: k8scontainerlimits
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  crd:
+    spec:
+      names:
+        kind: K8sContainerLimits
+  targets:
+    - target: admission.k8s.gatekeeper.sh
+      rego: |
+        package k8scontainerlimits
+
+        input_containers[c] { c := input.review.object.spec.containers[_] }
+        input_containers[c] { c := input.review.object.spec.initContainers[_] }
+        input_containers[c] { c := input.review.object.spec.template.spec.containers[_] }
+        input_containers[c] { c := input.review.object.spec.template.spec.initContainers[_] }
+
+        violation[{"msg": msg}] {
+          input_containers[c]
+          not c.resources.limits.cpu
+          msg := sprintf("Conteneur <%v> : limite CPU (resources.limits.cpu) obligatoire.", [c.name])
+        }
+
+        violation[{"msg": msg}] {
+          input_containers[c]
+          not c.resources.limits.memory
+          msg := sprintf("Conteneur <%v> : limite mémoire (resources.limits.memory) obligatoire.", [c.name])
+        }

@@ -1,0 +1,14 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: non-conforme
+  namespace: app-dev
+  labels: {app: test}
+spec:
+  selector: {matchLabels: {app: test}}
+  template:
+    metadata: {labels: {app: test}}
+    spec:
+      containers:
+        - name: api
+          image: localhost:5001/demo-api:3f9c2ab

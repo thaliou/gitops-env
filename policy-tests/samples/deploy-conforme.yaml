@@ -1,0 +1,15 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: conforme
+  namespace: app-dev
+  labels: {app.kubernetes.io/name: demo-api, owner: aliou-thiam, environment: dev}
+spec:
+  selector: {matchLabels: {app: x}}
+  template:
+    metadata: {labels: {app: x}}
+    spec:
+      containers:
+        - name: api
+          image: localhost:5001/demo-api:3f9c2ab
+          resources: {limits: {cpu: 200m, memory: 128Mi}}

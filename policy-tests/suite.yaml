@@ -1,0 +1,50 @@
+# Tests unitaires des règles Gatekeeper, sans cluster :
+#   gator verify gitops-env/policy-tests/
+kind: Suite
+apiVersion: test.gatekeeper.sh/v1alpha1
+metadata:
+  name: politiques-gitops
+tests:
+  - name: interdire-latest
+    template: ../policies/templates/k8sdisallowedtags.yaml
+    constraint: ../policies/constraints/disallow-latest.yaml
+    cases:
+      - name: tag-latest-refuse
+        object: samples/pod-latest.yaml
+        assertions: [{violations: yes}]
+      - name: sans-tag-refuse
+        object: samples/pod-sans-tag.yaml
+        assertions: [{violations: yes}]
+      - name: tag-sha-accepte
+        object: samples/deploy-conforme.yaml
+        assertions: [{violations: no}]
+  - name: labels-obligatoires
+    template: ../policies/templates/k8srequiredlabels.yaml
+    constraint: ../policies/constraints/required-labels.yaml
+    cases:
+      - name: labels-manquants-refuse
+        object: samples/deploy-sans-labels-ni-limites.yaml
+        assertions: [{violations: yes}]
+      - name: labels-presents-accepte
+        object: samples/deploy-conforme.yaml
+        assertions: [{violations: no}]
+  - name: limites-obligatoires
+    template: ../policies/templates/k8scontainerlimits.yaml
+    constraint: ../policies/constraints/container-limits.yaml
+    cases:
+      - name: sans-limites-refuse
+        object: samples/deploy-sans-labels-ni-limites.yaml
+        assertions: [{violations: 2}]
+      - name: avec-limites-accepte
+        object: samples/deploy-conforme.yaml
+        assertions: [{violations: no}]
+  - name: registres-autorises
+    template: ../policies/templates/k8sallowedrepos.yaml
+    constraint: ../policies/constraints/allowed-repos.yaml
+    cases:
+      - name: dockerhub-refuse
+        object: samples/pod-dockerhub.yaml
+        assertions: [{violations: yes}]
+      - name: registre-interne-accepte
+        object: samples/deploy-conforme.yaml
+        assertions: [{violations: no}]

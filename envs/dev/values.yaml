@@ -1,0 +1,5 @@
+# Environnement DEV — le tag est mis à jour automatiquement par la pipeline Tekton.
+environment: dev
+replicaCount: 2
+image:
+  tag: "init"

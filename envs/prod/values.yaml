@@ -1,0 +1,13 @@
+# Environnement PROD — promotion manuelle : on copie le tag validé en dev
+# via une Pull Request (revue = validation humaine), puis ArgoCD synchronise.
+environment: prod
+replicaCount: 3
+image:
+  tag: "init"
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi

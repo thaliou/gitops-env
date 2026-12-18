@@ -1,0 +1,28 @@
+# Les définitions Tekton (Tasks + Pipeline) sont elles aussi gérées en GitOps :
+# elles viennent du dépôt "app" (dossier tekton/pipeline).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ci-pipelines
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/thaliou/gitops-app.git
+    targetRevision: main
+    path: tekton/pipeline
+    directory:
+      recurse: true
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: ci
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
